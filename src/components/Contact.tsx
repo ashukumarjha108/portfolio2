@@ -27,7 +27,7 @@ export function Contact() {
                 I studied Computer Science and Applied Mathematics at IIIT-Delhi (2022–2026). Right now I’m a contract software
                 developer at Scale AI, helping train AI coding agents. I built Hostiggo’s backend on its founding team, and AI
                 product back ends at LLUMO AI. I like problems where correctness can be measured: concurrency, retrieval
-                quality, ranking. Off the clock: online chess and anime.
+                quality, ranking.
               </p>
 
               <div className="mt-10 flex flex-wrap items-center gap-3">

@@ -39,7 +39,7 @@ function MiniBars() {
 
 function Funnel() {
   const rows = [
-    { n: '6,000,000', l: 'ratings', w: '100%' },
+    { n: '5,976,479', l: 'ratings', w: '100%' },
     { n: '~210', l: 'candidates per reader', w: '58%' },
     { n: '10', l: 'ranked by LightGBM', w: '26%' },
   ]
@@ -214,7 +214,7 @@ export function Work() {
   return (
     <section aria-labelledby="work-title" className="container-x py-20 md:py-32" id="work">
       <SectionHeading index="01" label="Selected work" id="work-title" title="Three systems, measured before they were called done.">
-        Each project ships with tests, CI and a results file. Open a card for the design, the numbers and what is still
+        FlashCart, CiteWise and ShelfSense each ship with tests, CI and a results file. Open a card for the design, the numbers and what is still
         missing.
       </SectionHeading>
 
