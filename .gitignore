@@ -1,0 +1,25 @@
+# dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# tooling caches
+.vite/
+.cache/
+coverage/
+.netlify/
+
+# editors and OS junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
+
+# env files
+.env
+.env.*
+!.env.example
