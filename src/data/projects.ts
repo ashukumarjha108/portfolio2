@@ -1,4 +1,4 @@
-// Case studies. Every number is copied from the committed results in each repo:
+// Case studies. Every number comes from the committed results in each repo:
 // flashcart/bench/RESULTS.md, citewise/reports/*.md, shelfsense/reports/*.md.
 
 export type ResultTable = {
