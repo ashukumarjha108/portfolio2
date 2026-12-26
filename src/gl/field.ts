@@ -151,6 +151,7 @@ export function createField(canvas: HTMLCanvasElement, opts: Options): FieldHand
   const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 }
   let hover = 0
   let hoverTarget = 0
+  let lastPointer = -1e9
   const ripples = new Float32Array(16)
   let nextRipple = 0
   let raf = 0
@@ -177,6 +178,13 @@ export function createField(canvas: HTMLCanvasElement, opts: Options): FieldHand
     }
     gl.uniform2f(uRes, w, h)
     gl.uniform1f(uDpr, dpr)
+    if (opts.reducedMotion) {
+      // one still frame with the accent focal point in place
+      idleTarget(0)
+      mouse.x = mouse.tx
+      mouse.y = mouse.ty
+      hover = hoverTarget
+    }
     if (!running) draw(opts.reducedMotion ? 0 : now())
   }
 
@@ -203,6 +211,7 @@ export function createField(canvas: HTMLCanvasElement, opts: Options): FieldHand
       return
     }
     last = ms
+    if (ms - lastPointer > 2500) idleTarget(now())
     mouse.x += (mouse.tx - mouse.x) * 0.12
     mouse.y += (mouse.ty - mouse.y) * 0.12
     hover += (hoverTarget - hover) * 0.06
@@ -212,13 +221,20 @@ export function createField(canvas: HTMLCanvasElement, opts: Options): FieldHand
     raf = requestAnimationFrame(frame)
   }
 
+  function idleTarget(t: number) {
+    mouse.tx = w * (0.74 + 0.1 * Math.sin(t * 0.31))
+    mouse.ty = h * (0.6 + 0.12 * Math.sin(t * 0.23 + 1.0))
+    hoverTarget = 0.6
+  }
+
   const start = () => {
     if (opts.reducedMotion || running) return
     running = true
     raf = requestAnimationFrame(frame)
   }
 
-  const host = canvas.parentElement ?? canvas
+  // the canvas wrapper ignores pointer events, so listen on the whole hero section
+  const host: HTMLElement = canvas.closest('section') ?? canvas
   const toLocal = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect()
     return { x: (e.clientX - r.left) * dpr, y: (r.bottom - e.clientY) * dpr }
@@ -232,9 +248,11 @@ export function createField(canvas: HTMLCanvasElement, opts: Options): FieldHand
     mouse.tx = p.x
     mouse.ty = p.y
     hoverTarget = 1
+    lastPointer = performance.now()
   }
   const onLeave = () => {
     hoverTarget = 0
+    lastPointer = performance.now()
   }
   const onDown = (e: PointerEvent) => {
     const target = e.target as HTMLElement | null

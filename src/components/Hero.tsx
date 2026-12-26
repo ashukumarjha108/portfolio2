@@ -14,21 +14,24 @@ function Field() {
     let handle: FieldHandle | null = null
     let cancelled = false
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Start the shader on the first sign of a person (pointer, touch, scroll or key),
+    // so it never competes with page load. Until then the CSS dot grid stands in.
+    const events = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'] as const
     const boot = () => {
+      events.forEach((ev) => window.removeEventListener(ev, boot))
       import('../gl/field').then(({ createField }) => {
         if (cancelled || !ref.current) return
         handle = createField(ref.current, { reducedMotion, theme: currentTheme() })
         if (handle) setReady(true)
       })
     }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
-    const id = w.requestIdleCallback ? w.requestIdleCallback(boot, { timeout: 1200 }) : window.setTimeout(boot, 250)
+    if (!reducedMotion) events.forEach((ev) => window.addEventListener(ev, boot, { passive: true, once: true }))
     const onTheme = (e: Event) => handle?.setTheme((e as CustomEvent<Theme>).detail)
     window.addEventListener('themechange', onTheme)
     return () => {
       cancelled = true
+      events.forEach((ev) => window.removeEventListener(ev, boot))
       window.removeEventListener('themechange', onTheme)
-      if (!w.requestIdleCallback) window.clearTimeout(id)
       handle?.destroy()
     }
   }, [])
