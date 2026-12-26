@@ -24,7 +24,7 @@ export function scrollToId(id: string) {
   const el = id === 'top' ? document.body : document.getElementById(id)
   if (!el) return
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (lenis) lenis.scrollTo(id === 'top' ? 0 : el, { offset: id === 'top' ? 0 : -72 })
+  if (lenis) lenis.scrollTo(id === 'top' ? 0 : el)
   else if (id === 'top') window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
   else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
   if (id !== 'top') {

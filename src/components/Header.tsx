@@ -36,11 +36,12 @@ export function Header() {
       }`}
     >
       <div className="container-x flex h-16 items-center justify-between gap-4">
-        <a href="#top" onClick={go('top')} className="group flex items-center gap-3" aria-label={`${person.name}, back to top`}>
-          <span className="grid size-8 place-items-center rounded-lg border border-line-strong font-mono text-[11px] font-semibold tracking-wider transition-colors group-hover:border-accent group-hover:text-accent">
+        <a href="#top" onClick={go('top')} className="group flex items-center gap-3">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg border border-line-strong font-mono text-[11px] font-semibold tracking-wider transition-colors group-hover:border-accent group-hover:text-accent">
             {person.initials}
           </span>
-          <span className="hidden text-sm font-medium tracking-tight sm:block">{person.name}</span>
+          <span className="sr-only text-sm font-medium tracking-tight sm:not-sr-only">{person.name}</span>
+          <span className="sr-only">, back to top</span>
         </a>
 
         <nav aria-label="Primary" className="hidden md:block">

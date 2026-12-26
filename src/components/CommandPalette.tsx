@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, m } from 'motion/react'
 import { person } from '../data/profile'
 import { projects } from '../data/projects'
@@ -80,10 +80,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     setQ('')
     setActive(0)
     const opener = document.activeElement as HTMLElement | null
-    const t = window.setTimeout(() => input.current?.focus(), 10)
+    input.current?.focus({ preventScroll: true })
     document.querySelectorAll<HTMLElement>('[data-shell]').forEach((el) => el.setAttribute('inert', ''))
     return () => {
-      window.clearTimeout(t)
       document.querySelectorAll<HTMLElement>('[data-shell]').forEach((el) => el.removeAttribute('inert'))
       opener?.focus?.({ preventScroll: true })
     }
@@ -101,23 +100,36 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     window.setTimeout(c.run, 60)
   }
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setActive((a) => (results.length ? (a + 1) % results.length : 0))
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setActive((a) => (results.length ? (a - 1 + results.length) % results.length : 0))
-    } else if (e.key === 'Enter') {
-      e.preventDefault()
-      run(results[active])
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      onClose()
-    } else if (e.key === 'Tab') {
-      e.preventDefault()
+  // Keys are handled at the document level while open, reading the latest state
+  // through refs, so arrows, Enter and Esc work wherever focus is, and stray
+  // typing is sent to the search box.
+  const latest = useRef({ results, active, run, onClose })
+  latest.current = { results, active, run, onClose }
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      const { results: rs, active: at, run: go, onClose: close } = latest.current
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setActive((a) => (rs.length ? (a + 1) % rs.length : 0))
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setActive((a) => (rs.length ? (a - 1 + rs.length) % rs.length : 0))
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        go(rs[at])
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        close()
+      } else if (e.key === 'Tab') {
+        e.preventDefault()
+      } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && document.activeElement !== input.current) {
+        input.current?.focus({ preventScroll: true })
+      }
     }
-  }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [open])
 
   let lastGroup = ''
   return (
@@ -141,7 +153,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             animate={{ y: 0, scale: 1 }}
             exit={{ y: -6, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            onKeyDown={onKey}
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="shrink-0 text-muted" />
@@ -157,6 +168,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 aria-activedescendant={results[active] ? `cmdk-${results[active]!.id}` : undefined}
                 aria-autocomplete="list"
                 aria-label="Search commands"
+                autoFocus
                 autoComplete="off"
                 spellCheck={false}
               />
