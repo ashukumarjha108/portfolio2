@@ -21,12 +21,15 @@ const REJECTED = 7
 
 const SQL: Record<Strategy, string> = {
   naive: `SELECT available, reserved
-  FROM inventory WHERE product_id = $1;
+  FROM inventory
+ WHERE product_id = $1;
 
--- check in Go, then write values computed
--- from a read that may already be stale
+-- check stock in Go, then write
+-- values from a read that may
+-- already be stale
 UPDATE inventory
-   SET available = $2, reserved = $3
+   SET available = $2,
+       reserved  = $3
  WHERE product_id = $1;`,
   conditional: `UPDATE inventory
    SET available = available - $2,

@@ -12,11 +12,11 @@ const SPECS: Record<Project['id'], Spec> = {
     h: 300,
     title: 'One checkout is a single transaction; payment, expiry and the outbox relay run around it.',
     nodes: [
-      { id: 'client', x: 10, y: 40, w: 110, label: 'Client', sub: 'Idempotency-Key' },
-      { id: 'key', x: 160, y: 40, w: 150, label: 'Claim the key', sub: 'duplicate waits, replays' },
-      { id: 'reserve', x: 350, y: 40, w: 200, label: 'Reserve stock', sub: 'UPDATE … WHERE available ≥ qty', key: true },
-      { id: 'order', x: 590, y: 40, w: 150, label: 'Order + outbox', sub: 'same transaction' },
-      { id: 'commit', x: 780, y: 40, w: 110, label: 'COMMIT', sub: 'or roll back all' },
+      { id: 'client', x: 6, y: 40, w: 112, label: 'Client', sub: 'Idempotency-Key' },
+      { id: 'key', x: 146, y: 40, w: 164, label: 'Claim the key', sub: 'duplicate waits, replays' },
+      { id: 'reserve', x: 338, y: 40, w: 232, label: 'Reserve stock', sub: 'UPDATE … WHERE available ≥ qty', key: true },
+      { id: 'order', x: 598, y: 40, w: 150, label: 'Order + outbox', sub: 'same transaction' },
+      { id: 'commit', x: 776, y: 40, w: 118, label: 'COMMIT', sub: 'or roll back' },
       { id: 'hook', x: 160, y: 200, w: 180, label: 'Payment webhook', sub: 'HMAC-SHA256, 5 min', muted: true },
       { id: 'expiry', x: 380, y: 200, w: 180, label: 'Expiry worker', sub: 'FOR UPDATE SKIP LOCKED', muted: true },
       { id: 'relay', x: 600, y: 200, w: 180, label: 'Outbox relay', sub: 'publish at least once', muted: true },
@@ -36,7 +36,7 @@ const SPECS: Record<Project['id'], Spec> = {
     h: 300,
     title: 'Ingestion is crash-safe and idempotent; answers only come from passages that clear the evidence gate.',
     nodes: [
-      { id: 'docs', x: 10, y: 30, w: 120, label: 'Documents', sub: 'PDF · Markdown · text' },
+      { id: 'docs', x: 10, y: 30, w: 120, label: 'Documents', sub: 'PDF, MD, text' },
       { id: 'chunk', x: 165, y: 30, w: 140, label: 'Chunk + hash', sub: 'SHA-256, overlap' },
       { id: 'embed', x: 340, y: 30, w: 160, label: 'Embed in batches', sub: 'retry, full jitter' },
       { id: 'store', x: 535, y: 30, w: 175, label: 'SQLite commit', sub: 'one transaction per batch', key: true },
@@ -52,7 +52,7 @@ const SPECS: Record<Project['id'], Spec> = {
       { from: 'docs', to: 'chunk' },
       { from: 'chunk', to: 'embed' },
       { from: 'embed', to: 'store' },
-      { from: 'store', to: 'dlq', label: 'failed docs', dashed: true },
+      { from: 'store', to: 'dlq', dashed: true },
       { from: 'q', to: 'bm25' },
       { from: 'q', to: 'dense' },
       { from: 'bm25', to: 'rrf' },
@@ -116,7 +116,8 @@ function anchor(n: Node, side: 'l' | 'r' | 't' | 'b') {
 
 function path(a: Node, b: Node): string {
   const ah = a.h ?? H
-  const vertical = b.y >= a.y + ah + 20 && Math.abs(a.x + a.w / 2 - (b.x + b.w / 2)) < a.w + b.w
+  // route down only when the boxes share some horizontal range; otherwise go side to side
+  const vertical = b.y >= a.y + ah + 20 && b.x < a.x + a.w && b.x + b.w > a.x
   if (vertical) {
     const p = anchor(a, 'b')
     const q = anchor(b, 't')
@@ -152,7 +153,7 @@ export function Diagram({ id }: { id: Project['id'] }) {
             if (!a || !b) return null
             const d = path(a, b)
             const mid = { x: (anchor(a, 'r').x + anchor(b, 'l').x) / 2, y: (anchor(a, 'r').y + anchor(b, 'l').y) / 2 }
-            const vertical = b.y >= a.y + (a.h ?? H) + 20
+            const vertical = b.y >= a.y + (a.h ?? H) + 20 && b.x < a.x + a.w && b.x + b.w > a.x
             return (
               <g key={`${e.from}-${e.to}`}>
                 <path d={d} fill="none" strokeWidth="1.4" strokeDasharray={e.dashed ? '4 5' : undefined} className="stroke-line-strong" markerEnd={`url(#arrow-${id})`} />
